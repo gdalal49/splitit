@@ -1,0 +1,25 @@
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+}
+:root {
+  color-scheme: light;
+  --background: #f7f6f2;
+  --surface: #ffffff;
+  --text: #221832;
+  --primary: #2e2148;
+  --border: #dfd8e6;
+  font: 1rem/1.6 Manrope, system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+body { margin: 0; padding: clamp(1rem, 5vw, 3rem); }
+main { box-sizing: border-box; max-width: 31rem; margin: 3vh auto; padding: clamp(1rem, 5vw, 2rem); border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); }
+h1 { margin: 0; line-height: 1.25; font-size: clamp(1.5rem, 5vw, 2rem); letter-spacing: -0.04em; }
+p { max-width: 42ch; }
+.retry { display: inline-flex; box-sizing: border-box; min-height: 44px; align-items: center; padding: 0.5rem 1rem; border: 1px solid #e1f386; border-radius: 0.5rem; background: #e1f386; color: #221832; font-weight: 700; }
+.retry:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+#connection-status:empty { display: none; }

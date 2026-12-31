@@ -1,0 +1,3300 @@
+openapi: 3.1.0
+info:
+  title: Expense sharing API
+  version: 1.0.0
+servers:
+  - url: /
+security:
+  - sessionCookie: []
+paths:
+  /api/v1/dashboard:
+    get:
+      operationId: getDashboard
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardView'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/activity:
+    get:
+      operationId: listActivity
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityPage'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/notifications:
+    get:
+      operationId: listNotifications
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/notifications/{notificationId}/read:
+    put:
+      operationId: markNotificationRead
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Success
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Notification is unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/notification-preferences:
+    get:
+      operationId: getNotificationPreferences
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+    put:
+      operationId: updateNotificationPreferences
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferences'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/push-subscription:
+    put:
+      operationId: subscribeToPush
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionRequest'
+      responses:
+        '204':
+          description: Success
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Web Push is unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: unsubscribeFromPush
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Success
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/auth/register:
+    post:
+      operationId: registerWithPassword
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          description: Invalid registration fields
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '409':
+          description: Email already in use
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/auth/login:
+    post:
+      operationId: loginWithPassword
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          description: Invalid login fields
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Invalid email or password
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/auth/verify-email/request:
+    post:
+      operationId: requestEmailVerification
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Verification email queued if the account has an unverified password email
+        '400':
+          description: No password email configured
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '429':
+          description: Too many requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/auth/verify-email/confirm:
+    post:
+      operationId: confirmEmailVerification
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+      responses:
+        '204':
+          description: Email verified
+        '400':
+          description: Invalid or expired token
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/auth/password-reset/request:
+    post:
+      operationId: requestPasswordReset
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '204':
+          description: Always succeeds without revealing whether the email exists
+        '400':
+          description: Invalid email
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/auth/password-reset/confirm:
+    post:
+      operationId: confirmPasswordReset
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: Password updated and all existing sessions revoked
+        '400':
+          description: Invalid or expired token or weak password
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/me/auth-methods:
+    get:
+      operationId: getAuthMethods
+      responses:
+        '200':
+          description: Sign-in methods linked to the current account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthMethods'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/me/password:
+    post:
+      operationId: setOrChangePassword
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetPasswordRequest'
+      responses:
+        '200':
+          description: Updated auth methods
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthMethods'
+        '400':
+          description: Invalid fields
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Sign-in required or current password incorrect
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '409':
+          description: Email already used by another password account
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/me/google-link/start:
+    post:
+      operationId: startGoogleLink
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: Authorization URL to complete explicit Google account linking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleLinkStart'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/me:
+    get:
+      operationId: getProfile
+      summary: Read the signed-in account's profile
+      responses:
+        '200':
+          $ref: '#/components/responses/Profile'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+    patch:
+      operationId: updateProfile
+      summary: Change fields on the signed-in account's profile
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/Profile'
+        '400':
+          description: Invalid profile fields or JSON
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '409':
+          description: Username already in use, including case variants
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/abuse-reports:
+    post:
+      operationId: fileAbuseReport
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileAbuseReport'
+      responses:
+        '201':
+          description: Report recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbuseReportView'
+        '400':
+          description: Invalid report
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/admin/abuse-reports:
+    get:
+      operationId: listAbuseReports
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [OPEN, RESOLVED, DISMISSED] }
+      responses:
+        '200':
+          description: Platform admin abuse report queue
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AbuseReportView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/admin/abuse-reports/{reportId}/resolve:
+    post:
+      operationId: resolveAbuseReport
+      parameters:
+        - in: path
+          name: reportId
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveReport'
+      responses:
+        '200':
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbuseReportView'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/admin/accounts/{accountId}/suspend:
+    post:
+      operationId: suspendAccount
+      parameters:
+        - in: path
+          name: accountId
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuspendRequest'
+      responses:
+        '200':
+          description: Account suspended and all sessions revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatus'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/admin/accounts/{accountId}/restore:
+    post:
+      operationId: restoreAccount
+      parameters:
+        - in: path
+          name: accountId
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreRequest'
+      responses:
+        '200':
+          description: Account restored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatus'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/admin/audit:
+    get:
+      operationId: listAdminAudit
+      responses:
+        '200':
+          description: Immutable platform administrator audit log
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminAuditView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/session/csrf:
+    get:
+      operationId: getCsrfToken
+      summary: Get the token for a signed-in session's API writes
+      responses:
+        '200':
+          description: Token for the X-CSRF-TOKEN request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfToken'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/session/logout:
+    post:
+      operationId: signOutCurrentSession
+      summary: Revoke the current session
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Current session revoked
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/session/logout-all:
+    post:
+      operationId: signOutAllSessions
+      summary: Revoke every session for the signed-in account
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Account sessions revoked, including the current session
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+  /api/v1/friends:
+    get:
+      operationId: listFriends
+      summary: List friends and pending friend requests
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Relationships' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/friends/{friendId}:
+    delete:
+      operationId: removeFriend
+      summary: Remove a friend and mark any direct ledger read-only
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - in: path
+          name: friendId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '404':
+          description: Friendship not found
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/friend-requests:
+    post:
+      operationId: sendFriendRequest
+      summary: Send a friend request
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountTarget' }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/friend-requests/{requestId}/accept:
+    post:
+      operationId: acceptFriendRequest
+      summary: Accept a received friend request
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/friend-requests/{requestId}/decline:
+    post:
+      operationId: declineFriendRequest
+      summary: Decline a received friend request
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups:
+    get:
+      operationId: listGroups
+      summary: List the signed-in account’s groups with confirmed net positions and group settlement status
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/GroupListEntry' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+    post:
+      operationId: createGroup
+      summary: Create a group with the signed-in account as its first admin
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateGroup' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupSummary' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}:
+    get:
+      operationId: getGroup
+      summary: Read current group details and participants
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupDetail' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/participants/{participantId}/role:
+    put:
+      operationId: setGroupRole
+      summary: Assign an Admin or Member role as a group admin
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: participantId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangeGroupRole' }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/guests:
+    post:
+      operationId: addGroupGuest
+      summary: Add a named unregistered participant
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddGroupGuest' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupParticipant' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/invitations:
+    get:
+      operationId: listGroupInvitations
+      summary: List pending invitations as a group admin
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SentInvitation' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      operationId: sendGroupInvitation
+      summary: Invite an existing account as an active member
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountTarget' }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/invitations/{invitationId}/revoke:
+    post:
+      operationId: revokeGroupInvitation
+      summary: Revoke an invitation as a group admin
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: invitationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/invitations:
+    get:
+      operationId: listInvitations
+      summary: List pending invitations addressed to the signed-in account
+      responses:
+        '200':
+          description: Pending invitations
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ReceivedInvitation' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/invitations/{invitationId}/accept:
+    post:
+      operationId: acceptGroupInvitation
+      summary: Accept an invitation addressed to the signed-in account
+      parameters:
+        - name: invitationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/invitations/{invitationId}/decline:
+    post:
+      operationId: declineGroupInvitation
+      summary: Decline an invitation addressed to the signed-in account
+      parameters:
+        - name: invitationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/discovery:
+    post:
+      operationId: lookupAccount
+      summary: Look up a single registered account by exact verified email or username
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LookupAccount' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LookupResult' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/guests/{guestId}/claim-links:
+    post:
+      operationId: issueGuestClaim
+      summary: Issue a seven-day email-bound link as a group admin
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: guestId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuestEmailTarget' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IssuedClaim' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/guest-claims/preview:
+    post:
+      operationId: previewGuestClaim
+      summary: Preview the group name and inviter when the signed-in account owns the verified email
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuestClaimToken' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitationPreview' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/guest-claims/accept:
+    post:
+      operationId: acceptGuestClaim
+      summary: Accept an email-bound guest claim
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuestClaimToken' }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/guest-claims/decline:
+    post:
+      operationId: declineGuestClaim
+      summary: Decline an email-bound guest claim
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuestClaimToken' }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/expense-currencies:
+    get:
+      operationId: listExpenseCurrencies
+      summary: List currencies and their minor-unit precision
+      responses:
+        '200':
+          description: Currency codes and minor-unit precision
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ExpenseCurrency' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/expense-categories:
+    get:
+      operationId: listExpenseCategories
+      summary: List predefined expense categories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ExpenseCategory' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/groups/{groupId}/exchange-quotes:
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: reviewExchangeQuote
+      summary: Review a foreign-currency conversion before booking it
+      parameters:
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExchangeQuoteRequest' }
+      responses:
+        '200':
+          description: Immutable conversion quote valid for 15 minutes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExchangeQuote' }
+        '400':
+          description: Invalid currency, date, amount or conversion method
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '401':
+          description: Sign-in required
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF validation failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Group unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Group is archived
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: No eligible automatic rate. Use a manual method
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '503':
+          description: Automatic rate provider unreachable with no eligible cached observation
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/exchange-quotes:
+    parameters:
+      - name: friendId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: reviewDirectExchangeQuote
+      summary: Review a foreign-currency conversion before booking it
+      parameters:
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExchangeQuoteRequest' }
+      responses:
+        '200':
+          description: Immutable conversion quote valid for 15 minutes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExchangeQuote' }
+        '400':
+          description: Invalid currency, date, amount or conversion method
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '401':
+          description: Sign-in required
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF validation failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Direct ledger unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Ledger base currency has not been set
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: No eligible automatic rate. Use a manual method
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '503':
+          description: Automatic rate provider unreachable with no eligible cached observation
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/expenses/export.csv:
+    get:
+      operationId: exportGroupExpensesCsv
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Formula-safe CSV export of authorized group expenses
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '404':
+          description: Group unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/groups/{groupId}/expenses:
+    get:
+      operationId: listGroupExpenses
+      summary: List the current group expense books
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ExpenseCursor'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpensePage' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      operationId: createGroupExpense
+      summary: Record a group expense
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExpenseDraft' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpenseDetails' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/expenses/{expenseId}:
+    get:
+      operationId: getGroupExpense
+      summary: Read a current group expense
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: expenseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpenseDetails' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    patch:
+      operationId: editGroupExpense
+      summary: Write a new version of a group expense
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: expenseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExpenseEdit' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpenseDetails' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/expenses/export.csv:
+    get:
+      operationId: exportDirectExpensesCsv
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Formula-safe CSV export of authorized direct expenses
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '404':
+          description: Direct ledger unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/direct-contexts/{friendId}/expenses:
+    get:
+      operationId: listDirectExpenses
+      summary: List the current direct expense books
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ExpenseCursor'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpensePage' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      operationId: createDirectExpense
+      summary: Record a direct expense
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DirectExpenseCreate' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpenseDetails' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/expenses/{expenseId}:
+    get:
+      operationId: getDirectExpense
+      summary: Read a current direct expense
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: expenseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpenseDetails' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    patch:
+      operationId: editDirectExpense
+      summary: Write a new version of a direct expense
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: expenseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExpenseEdit' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpenseDetails' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts:
+    get:
+      operationId: listDirectExpenseContexts
+      summary: List direct expense contexts this account belongs to
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/DirectBookSummary' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+  /api/v1/direct-contexts/{friendId}:
+    get:
+      operationId: getDirectExpenseContext
+      summary: Read a registered-friend context or an available first-expense draft
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DirectBookDetail' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/balances:
+    get:
+      operationId: getGroupBalances
+      summary: Read balances for this context
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BalanceView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/settlements:
+    get:
+      operationId: listGroupSettlements
+      summary: List payments and reversal history
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SettlementView' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      operationId: recordGroupSettlement
+      summary: Record a report or acknowledged receipt
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettlementReport' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/settlements/{settlementId}/decision:
+    post:
+      operationId: decideGroupSettlement
+      summary: Confirm, reject or withdraw a payment report
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettlementDecision' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/settlements/{settlementId}/reversals:
+    post:
+      operationId: requestGroupReversal
+      summary: Request a full reversal
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/settlements/{settlementId}/reversals/{reversalId}/decision:
+    post:
+      operationId: decideGroupReversal
+      summary: Approve or reject a full reversal
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: reversalId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReversalDecision' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/balances:
+    get:
+      operationId: getDirectBalances
+      summary: Read balances for this context
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BalanceView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/settlements:
+    get:
+      operationId: listDirectSettlements
+      summary: List payments and reversal history
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SettlementView' } }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      operationId: recordDirectSettlement
+      summary: Record a report or acknowledged receipt
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettlementReport' }
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/settlements/{settlementId}/decision:
+    post:
+      operationId: decideDirectSettlement
+      summary: Confirm, reject or withdraw a payment report
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettlementDecision' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/settlements/{settlementId}/reversals:
+    post:
+      operationId: requestDirectReversal
+      summary: Request a full reversal
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/ExpenseWriteKey'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/direct-contexts/{friendId}/settlements/{settlementId}/reversals/{reversalId}/decision:
+    post:
+      operationId: decideDirectReversal
+      summary: Approve or reject a full reversal
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: reversalId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReversalDecision' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementView' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/simplification:
+    put:
+      operationId: setGroupSimplification
+      summary: Change the group simplification mode
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Simplification' }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/eligibility:
+    get:
+      operationId: getGroupEligibility
+      summary: Read departure and archive blockers
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupEligibility' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/leave:
+    post:
+      operationId: leaveGroup
+      summary: Leave a clear group
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/participants/{participantId}/remove:
+    post:
+      operationId: removeGroupParticipant
+      summary: Remove an eligible participant as an admin
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: participantId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/archive:
+    put:
+      operationId: setGroupArchived
+      summary: Archive a settled group or restore it
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ArchiveGroup' }
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/settlements/{settlementId}/guest-links:
+    post:
+      operationId: issueSettlementGuestLink
+      summary: Issue a single-use guest receipt link
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementLink' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/groups/{groupId}/settlements/{settlementId}/reversals/{reversalId}/guest-links:
+    post:
+      operationId: issueReversalGuestLink
+      summary: Issue a single-use guest reversal link
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: settlementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: reversalId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettlementLink' }
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/guest-settlements/preview:
+    post:
+      operationId: previewGuestSettlement
+      summary: Preview a guest payment or reversal
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettlementGuestToken' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuestSettlementPreview' }
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/guest-settlements/decision:
+    post:
+      operationId: decideGuestSettlement
+      summary: Decide the guest payment or reversal
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuestSettlementDecision' }
+      responses:
+        '204':
+          description: No content
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403':
+          description: CSRF or permission check failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Resource unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Resource state conflicts with the request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: SESSION
+  parameters:
+    Cursor:
+      in: query
+      name: cursor
+      schema:
+        type: string
+        maxLength: 256
+
+    NotificationId:
+      in: path
+      name: notificationId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ExpenseWriteKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A UUID for one logical write. Reuse it with the same payload after an uncertain result.
+      schema: { type: string, format: uuid }
+    ExpenseCursor:
+      name: cursor
+      in: query
+      description: Opaque next-page cursor for the same context. Omit on the first page.
+      schema: { type: string }
+    CsrfToken:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+  responses:
+    Profile:
+      description: Current account profile
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Profile'
+    SignInRequired:
+      description: Missing, expired or revoked session
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    CsrfRejected:
+      description: Missing or invalid CSRF token
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    ActivityEntry:
+      type: object
+      required: [id, occurredAt, action, kind, contextName, actorName, selfConfirmed, path]
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        action:
+          type: string
+        kind:
+          type: string
+          enum: [EXPENSE, PAYMENT, MEMBERSHIP]
+        contextName:
+          type: string
+        actorName:
+          type: string
+        subjectName:
+          type: string
+        source:
+          type: string
+        previousRole:
+          type: string
+        newRole:
+          type: string
+        selfConfirmed:
+          type: boolean
+        path:
+          type: string
+    ActivityPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityEntry'
+        nextCursor:
+          type: string
+    NotificationEntry:
+      type: object
+      required: [activity, read]
+      properties:
+        activity:
+          $ref: '#/components/schemas/ActivityEntry'
+        read:
+          type: boolean
+    NotificationPage:
+      type: object
+      required: [items, unreadCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationEntry'
+        unreadCount:
+          type: integer
+          minimum: 0
+        nextCursor:
+          type: string
+    NotificationPreferences:
+      type: object
+      required: [expenses, payments, membership]
+      properties:
+        expenses:
+          type: boolean
+        payments:
+          type: boolean
+        membership:
+          type: boolean
+    NotificationSettings:
+      type: object
+      required: [preferences, deviceSubscribed]
+      properties:
+        preferences:
+          $ref: '#/components/schemas/NotificationPreferences'
+        deviceSubscribed:
+          type: boolean
+        vapidPublicKey:
+          type: string
+    PushSubscriptionRequest:
+      type: object
+      required: [endpoint]
+      properties:
+        endpoint:
+          type: string
+          maxLength: 2048
+    Profile:
+      type: object
+      required: [id, displayName, username, defaultCurrency, timeZone]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        username:
+          type: [string, 'null']
+        defaultCurrency:
+          type: [string, 'null']
+        timeZone:
+          type: [string, 'null']
+    ProfileUpdate:
+      type: object
+      description: Omitted fields stay unchanged. An empty string clears an optional preference.
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        username:
+          type: string
+          pattern: '^[A-Za-z0-9_]{0,32}$'
+        defaultCurrency:
+          type: string
+          pattern: '^(?:[A-Z]{3})?$'
+          description: An ISO 4217 currency code, or an empty string to clear it.
+        timeZone:
+          type: string
+          maxLength: 80
+          description: An IANA time zone ID, or an empty string to clear it.
+    CsrfToken:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+    Person:
+      type: object
+      required: [id, displayName, username]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        username: { type: [string, 'null'] }
+    AccountTarget:
+      type: object
+      required: [accountId]
+      properties:
+        accountId: { type: string, format: uuid }
+    PendingFriendRequest:
+      type: object
+      required: [id, person, incoming]
+      properties:
+        id: { type: string, format: uuid }
+        person: { $ref: '#/components/schemas/Person' }
+        incoming: { type: boolean }
+    Relationships:
+      type: object
+      required: [friends, requests]
+      properties:
+        friends: { type: array, items: { $ref: '#/components/schemas/Person' } }
+        requests: { type: array, items: { $ref: '#/components/schemas/PendingFriendRequest' } }
+    GroupSummary:
+      type: object
+      required: [id, name, baseCurrency, role, archived]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        baseCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        role: { type: string, enum: [ADMIN, MEMBER] }
+        archived: { type: boolean }
+    GroupListEntry:
+      allOf:
+        - $ref: '#/components/schemas/GroupSummary'
+        - type: object
+          required: [memberCount, minorUnits, netAmountMinor, settlementStatus]
+          properties:
+            memberCount: { type: integer, format: int64, minimum: 1, description: Active registered and guest participants }
+            minorUnits: { type: integer, minimum: 0, description: Decimal places in the group base currency }
+            netAmountMinor: { type: string, pattern: '^-?[0-9]+$', description: Caller’s exact confirmed net position in group currency minor units }
+            settlementStatus:
+              type: string
+              enum: [SETTLED, OUTSTANDING, PENDING]
+              description: PENDING means a payment or reversal awaits a decision. SETTLED means no original debts or pending decisions remain.
+    GroupParticipant:
+      type: object
+      required: [id, displayName, role, active]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        role: { oneOf: [{ type: string, enum: [ADMIN, MEMBER] }, { type: 'null' }] }
+        active: { type: boolean }
+    GroupDetail:
+      type: object
+      required: [group, participants]
+      properties:
+        group: { $ref: '#/components/schemas/GroupSummary' }
+        participants: { type: array, items: { $ref: '#/components/schemas/GroupParticipant' } }
+    CreateGroup:
+      type: object
+      required: [name, baseCurrency]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        baseCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+    ChangeGroupRole:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [ADMIN, MEMBER] }
+    AddGroupGuest:
+      type: object
+      required: [displayName]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 100 }
+    SentInvitation:
+      type: object
+      required: [id, recipientName]
+      properties:
+        id: { type: string, format: uuid }
+        recipientName: { type: string }
+    ReceivedInvitation:
+      type: object
+      required: [id, groupName, inviterName]
+      properties:
+        id: { type: string, format: uuid }
+        groupName: { type: string }
+        inviterName: { type: string }
+    LookupAccount:
+      type: object
+      required: [by, value]
+      properties:
+        by: { type: string, enum: [EMAIL, USERNAME] }
+        value: { type: string, minLength: 1, maxLength: 320 }
+    LookupResult:
+      type: object
+      required: [match]
+      properties:
+        match: { oneOf: [{ $ref: '#/components/schemas/Person' }, { type: 'null' }] }
+    GuestEmailTarget:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 320 }
+    GuestClaimToken:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+    IssuedClaim:
+      type: object
+      required: [token, expiresAt]
+      properties:
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
+    InvitationPreview:
+      type: object
+      required: [groupName, inviterName]
+      properties:
+        groupName: { type: string }
+        inviterName: { type: string }
+    ExpenseCategory:
+      type: object
+      required: [code, label]
+      properties:
+        code: { type: string }
+        label: { type: string }
+    ExpenseCurrency:
+      type: object
+      required: [code, minorUnits]
+      properties:
+        code: { type: string, pattern: '^[A-Z]{3}$' }
+        minorUnits: { type: integer, minimum: 0 }
+    ExchangeQuoteRequest:
+      type: object
+      required: [originalCurrency, transactionDate, originalAmountMinor, method]
+      properties:
+        originalCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        transactionDate: { type: string, format: date }
+        originalAmountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        method: { type: string, enum: [AUTOMATIC, CUSTOM, ACTUAL] }
+        customRate: { type: string, pattern: '^[0-9]{1,18}([.][0-9]{1,18})?$' }
+        actualBaseAmountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+    ExchangeQuote:
+      type: object
+      required: [id, originalCurrency, baseCurrency, originalAmountMinor, baseAmountMinor, method, rate, rateDate, provider, cached, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        originalCurrency: { type: string }
+        baseCurrency: { type: string }
+        originalAmountMinor: { type: string }
+        baseAmountMinor: { type: string }
+        method: { type: string, enum: [AUTOMATIC, CUSTOM, ACTUAL] }
+        rate: { type: string }
+        rateDate: { type: [string, 'null'], format: date }
+        provider: { type: [string, 'null'] }
+        cached: { type: boolean }
+        expiresAt: { type: string, format: date-time }
+    ExpenseDraft:
+      type: object
+      required: [description, date, amountMinor, strategy, payers, participants]
+      properties:
+        description: { type: string, minLength: 1, maxLength: 160 }
+        date: { type: string, format: date }
+        amountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        categoryCode: { type: string, maxLength: 32 }
+        notes: { type: string, maxLength: 2000 }
+        strategy: { type: string, enum: [EQUAL, EXACT, PERCENTAGE] }
+        payers: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ExpensePayerInput' } }
+        participants: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ExpenseParticipantInput' } }
+        originalCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        exchangeQuoteId: { type: string, format: uuid }
+    ExpensePayerInput:
+      type: object
+      required: [participantId, amountMinor]
+      properties:
+        participantId: { type: string, format: uuid }
+        amountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+    ExpenseParticipantInput:
+      type: object
+      required: [participantId]
+      properties:
+        participantId: { type: string, format: uuid }
+        amountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        percentage: { type: string, pattern: '^[0-9]{1,3}(?:\.[0-9]{1,6})?$' }
+    ExpenseEdit:
+      type: object
+      required: [expectedVersion, expense]
+      properties:
+        expectedVersion: { type: integer, format: int64, minimum: 0 }
+        expense: { $ref: '#/components/schemas/ExpenseDraft' }
+    DirectExpenseCreate:
+      type: object
+      required: [expense]
+      properties:
+        baseCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        expense: { $ref: '#/components/schemas/ExpenseDraft' }
+    ExpenseSummary:
+      type: object
+      required: [id, version, description, date, categoryCode, amountMinor, currency, baseAmountMinor, baseCurrency, canEdit, financiallyLocked]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer, format: int64, minimum: 0 }
+        description: { type: string }
+        date: { type: string, format: date }
+        categoryCode: { type: string }
+        amountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        baseAmountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        baseCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        canEdit: { type: boolean }
+        financiallyLocked: { type: boolean }
+    ExpenseLine:
+      type: object
+      required: [participantId, amountMinor, baseAmountMinor, percentage]
+      properties:
+        participantId: { type: string, format: uuid }
+        amountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        baseAmountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        percentage: { type: [string, 'null'] }
+    ExpenseDetails:
+      type: object
+      required: [expense, notes, strategy, payers, participants]
+      properties:
+        expense: { $ref: '#/components/schemas/ExpenseSummary' }
+        notes: { type: [string, 'null'] }
+        strategy: { type: string, enum: [EQUAL, EXACT, PERCENTAGE] }
+        payers: { type: array, items: { $ref: '#/components/schemas/ExpenseLine' } }
+        participants: { type: array, items: { $ref: '#/components/schemas/ExpenseLine' } }
+        conversion:
+          oneOf: [{ $ref: '#/components/schemas/ExchangeQuote' }, { type: 'null' }]
+    ExpensePage:
+      type: object
+      required: [expenses, nextCursor]
+      properties:
+        expenses: { type: array, items: { $ref: '#/components/schemas/ExpenseSummary' } }
+        nextCursor: { type: [string, 'null'] }
+    DirectBookSummary:
+      type: object
+      required: [friend, baseCurrency, canWrite]
+      properties:
+        friend: { $ref: '#/components/schemas/Person' }
+        baseCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        canWrite: { type: boolean }
+    DirectBookDetail:
+      type: object
+      required: [friend, baseCurrency, canWrite, participants]
+      properties:
+        friend: { $ref: '#/components/schemas/Person' }
+        baseCurrency: { type: [string, 'null'] }
+        canWrite: { type: boolean }
+        participants: { type: array, items: { $ref: '#/components/schemas/ExpenseParticipant' } }
+    ExpenseParticipant:
+      type: object
+      required: [id, displayName]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+    BalancePosition:
+      type: object
+      required: [participantId, name, active, guest, amountMinor]
+      properties:
+        participantId: { type: string, format: uuid }
+        name: { type: string }
+        active: { type: boolean }
+        guest: { type: boolean }
+        amountMinor: { type: string }
+    BalanceTransfer:
+      type: object
+      required: [payerId, recipientId, amountMinor]
+      properties:
+        payerId: { type: string, format: uuid }
+        recipientId: { type: string, format: uuid }
+        amountMinor: { type: string }
+    BalanceView:
+      type: object
+      required: [currency, viewerId, admin, writable, simplified, net, original, suggestions]
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        viewerId: { type: string, format: uuid }
+        admin: { type: boolean }
+        writable: { type: boolean }
+        simplified: { type: boolean }
+        net: { type: array, items: { $ref: '#/components/schemas/BalancePosition' } }
+        original: { type: array, items: { $ref: '#/components/schemas/BalanceTransfer' } }
+        suggestions: { type: array, items: { $ref: '#/components/schemas/BalanceTransfer' } }
+    Simplification:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    ArchiveGroup:
+      type: object
+      required: [archived]
+      properties:
+        archived: { type: boolean }
+    GroupEligibility:
+      type: object
+      required: [leaveBlockers, archiveBlockers, canRestore]
+      properties:
+        leaveBlockers: { type: array, items: { type: string } }
+        archiveBlockers: { type: array, items: { type: string } }
+        canRestore: { type: boolean }
+    SettlementReport:
+      type: object
+      required: [payerId, recipientId, amountMinor, paidOn, method, suggested, kind]
+      properties:
+        payerId: { type: string, format: uuid }
+        recipientId: { type: string, format: uuid }
+        amountMinor: { type: string, pattern: '^[0-9]{1,19}$' }
+        paidOn: { type: string, format: date }
+        method: { type: string, minLength: 1, maxLength: 60 }
+        suggested: { type: boolean }
+        kind: { type: string, enum: [REPORT, RECEIPT, ADMIN_RECEIPT] }
+        originalCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        exchangeQuoteId: { type: string, format: uuid }
+    SettlementView:
+      type: object
+      required: [id, payerId, payerName, recipientId, recipientName, amountMinor, currency, baseAmountMinor, baseCurrency, paidOn, method, state, suggested, resolutionSource, selfConfirmed, canConfirm, canReject, canWithdraw, canIssueLink, canRequestReversal, reversals]
+      properties:
+        id: { type: string, format: uuid }
+        payerId: { type: string, format: uuid }
+        payerName: { type: string }
+        recipientId: { type: string, format: uuid }
+        recipientName: { type: string }
+        amountMinor: { type: string }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        baseAmountMinor: { type: string }
+        baseCurrency: { type: string, pattern: '^[A-Z]{3}$' }
+        paidOn: { type: string, format: date }
+        method: { type: string }
+        state: { type: string, enum: [PENDING, CONFIRMED, REJECTED, WITHDRAWN] }
+        suggested: { type: boolean }
+        resolutionSource: { type: [string, 'null'] }
+        selfConfirmed: { type: boolean }
+        canConfirm: { type: boolean }
+        canReject: { type: boolean }
+        canWithdraw: { type: boolean }
+        canIssueLink: { type: boolean }
+        canRequestReversal: { type: boolean }
+        reversals: { type: array, items: { $ref: '#/components/schemas/ReversalView' } }
+        conversion:
+          oneOf: [{ $ref: '#/components/schemas/ExchangeQuote' }, { type: 'null' }]
+    SettlementDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [CONFIRM, REJECT, WITHDRAW] }
+    ReversalDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APPROVE, REJECT] }
+    ReversalView:
+      type: object
+      required: [id, state, resolutionSource, canDecide, canIssueLink]
+      properties:
+        id: { type: string, format: uuid }
+        state: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+        resolutionSource: { type: [string, 'null'] }
+        canDecide: { type: boolean }
+        canIssueLink: { type: boolean }
+    SettlementGuestToken:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+    GuestSettlementDecision:
+      type: object
+      required: [token, accept]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        accept: { type: boolean }
+    GuestSettlementPreview:
+      type: object
+      required: [amountMinor, currency, payerName, reversal, minorUnits]
+      properties:
+        amountMinor: { type: string }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        payerName: { type: string }
+        reversal: { type: boolean }
+        minorUnits: { type: integer, minimum: 0 }
+    SettlementLink:
+      type: object
+      required: [token, expiresAt]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        expiresAt: { type: string, format: date-time }
+    DashboardContextKind:
+      type: string
+      enum: [GROUP, DIRECT]
+    DashboardCurrencyOverview:
+      type: object
+      required: [currency, minorUnits, owedByYouMinor, owedToYouMinor, netMinor]
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        minorUnits: { type: integer, minimum: 0 }
+        owedByYouMinor: { type: string }
+        owedToYouMinor: { type: string }
+        netMinor: { type: string }
+    DashboardPendingPayment:
+      type: object
+      required: [contextKind, contextId, contextName, paymentId, payerName, recipientName, amountMinor, currency, minorUnits, state, canConfirm, needsReversalDecision]
+      properties:
+        contextKind: { $ref: '#/components/schemas/DashboardContextKind' }
+        contextId: { type: string, format: uuid }
+        contextName: { type: string }
+        paymentId: { type: string, format: uuid }
+        payerName: { type: string }
+        recipientName: { type: string }
+        amountMinor: { type: string }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        minorUnits: { type: integer, minimum: 0 }
+        state: { type: string, enum: [PENDING, CONFIRMED, REJECTED, WITHDRAWN] }
+        canConfirm: { type: boolean }
+        needsReversalDecision: { type: boolean }
+    DashboardRecentExpense:
+      type: object
+      required: [contextKind, contextId, contextName, expenseId, description, date, amountMinor, currency, minorUnits]
+      properties:
+        contextKind: { $ref: '#/components/schemas/DashboardContextKind' }
+        contextId: { type: string, format: uuid }
+        contextName: { type: string }
+        expenseId: { type: string, format: uuid }
+        description: { type: string }
+        date: { type: string, format: date }
+        amountMinor: { type: string }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        minorUnits: { type: integer, minimum: 0 }
+    DashboardExpenseTarget:
+      type: object
+      required: [kind, id, name, currency]
+      properties:
+        kind: { $ref: '#/components/schemas/DashboardContextKind' }
+        id: { type: string, format: uuid }
+        name: { type: string }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+    DashboardView:
+      type: object
+      required: [overview, pendingInvitations, pendingFriendRequests, pendingPayments, recentExpenses, expenseTargets]
+      properties:
+        overview: { type: array, items: { $ref: '#/components/schemas/DashboardCurrencyOverview' } }
+        pendingInvitations: { type: integer, format: int64, minimum: 0 }
+        pendingFriendRequests: { type: integer, format: int64, minimum: 0 }
+        pendingPayments: { type: array, items: { $ref: '#/components/schemas/DashboardPendingPayment' } }
+        recentExpenses: { type: array, items: { $ref: '#/components/schemas/DashboardRecentExpense' } }
+        expenseTargets: { type: array, items: { $ref: '#/components/schemas/DashboardExpenseTarget' } }
+    RegisterRequest:
+      type: object
+      required: [displayName, email, password]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email, maxLength: 320 }
+        password: { type: string, minLength: 8, maxLength: 128 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 320 }
+        password: { type: string, minLength: 1, maxLength: 128 }
+    EmailRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 320 }
+    TokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, minLength: 43, maxLength: 43 }
+    ResetPasswordRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string, minLength: 43, maxLength: 43 }
+        password: { type: string, minLength: 8, maxLength: 128 }
+    SetPasswordRequest:
+      type: object
+      required: [newPassword]
+      properties:
+        email: { type: string, format: email, maxLength: 320 }
+        currentPassword: { type: string, maxLength: 128 }
+        newPassword: { type: string, minLength: 8, maxLength: 128 }
+    AuthMethods:
+      type: object
+      required: [hasPassword, emailVerified, googleLinked]
+      properties:
+        hasPassword: { type: boolean }
+        email: { type: [string, 'null'] }
+        emailVerified: { type: boolean }
+        googleLinked: { type: boolean }
+        googleEmail: { type: [string, 'null'] }
+    GoogleLinkStart:
+      type: object
+      required: [authorizationUrl]
+      properties:
+        authorizationUrl: { type: string }
+    FileAbuseReport:
+      type: object
+      required: [category, summary]
+      properties:
+        targetAccountId: { type: [string, 'null'], format: uuid }
+        category: { type: string, enum: [SPAM, HARASSMENT, IMPERSONATION, OTHER] }
+        summary: { type: string, minLength: 1, maxLength: 1000 }
+    ResolveReport:
+      type: object
+      required: [resolution]
+      properties:
+        resolution: { type: string, enum: [RESOLVED, DISMISSED] }
+        note: { type: string, maxLength: 500 }
+    SuspendRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    RestoreRequest:
+      type: object
+      properties:
+        note: { type: string, maxLength: 500 }
+    AccountStatus:
+      type: object
+      required: [accountId, suspended]
+      properties:
+        accountId: { type: string, format: uuid }
+        suspended: { type: boolean }
+        suspendedAt: { type: [string, 'null'], format: date-time }
+        reason: { type: [string, 'null'] }
+    AbuseReportView:
+      type: object
+      required: [id, reporterAccountId, category, summary, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        reporterAccountId: { type: string, format: uuid }
+        targetAccountId: { type: [string, 'null'], format: uuid }
+        category: { type: string }
+        summary: { type: string }
+        status: { type: string }
+        resolutionNote: { type: [string, 'null'] }
+        resolvedBy: { type: [string, 'null'], format: uuid }
+        resolvedAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+    AdminAuditView:
+      type: object
+      required: [id, actorAccountId, action, outcome, occurredAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorAccountId: { type: string, format: uuid }
+        action: { type: string }
+        targetAccountId: { type: [string, 'null'], format: uuid }
+        targetReportId: { type: [string, 'null'], format: uuid }
+        outcome: { type: string }
+        note: { type: [string, 'null'] }
+        occurredAt: { type: string, format: date-time }

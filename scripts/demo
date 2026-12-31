@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+demo_compose() {
+    POSTGRES_DB=splitit_demo POSTGRES_HOST_PORT=55433 docker compose --project-name splitit-demo "$@"
+}
+
+case "${1:-}" in
+    database)
+        demo_compose up -d --wait postgres
+        ;;
+    backend)
+        cd backend
+        SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:55433/splitit_demo \
+            SERVER_PORT=8083 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local,demo
+        ;;
+    frontend)
+        cd frontend
+        pnpm build
+        SPLITIT_DEV_BACKEND_URL=http://127.0.0.1:8083 pnpm exec vite preview --host 127.0.0.1 --port 5173 --strictPort
+        ;;
+    link)
+        if [ "$#" -ne 3 ]; then
+            printf '%s\n' 'Usage: ./scripts/demo link A|B|C GOOGLE_ACCOUNT_USERNAME' >&2
+            exit 2
+        fi
+        demo_compose exec -T postgres sh -c '
+            exec psql -X --quiet --username "$POSTGRES_USER" --dbname splitit_demo \
+                --set ON_ERROR_STOP=1 --set "slot=$1" --set "username=$2"
+        ' sh "$2" "$3" < scripts/link-demo-account.sql
+        ;;
+    *)
+        printf '%s\n' 'Usage: ./scripts/demo database|backend|frontend|link A|B|C USERNAME' >&2
+        exit 2
+        ;;
+esac

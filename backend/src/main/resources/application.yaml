@@ -1,0 +1,53 @@
+spring:
+  datasource:
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false
+  session:
+    timeout: 7d
+    jdbc:
+      initialize-schema: never
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  task:
+    scheduling:
+      pool:
+        size: 2
+
+app:
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+  session:
+    cookie-secure: ${SESSION_COOKIE_SECURE:true}
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  mail:
+    provider: ${MAIL_PROVIDER:log}
+    from: ${MAIL_FROM:no-reply@localhost}
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    contact: ${VAPID_CONTACT:}
+  google:
+    redirect-uri: ${GOOGLE_REDIRECT_URI:}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: false
